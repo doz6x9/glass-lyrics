@@ -1,0 +1,243 @@
+/* ---------- Glass panel over the video ---------- */
+.ytlg {
+  position: absolute;
+  z-index: 45; /* above the video and end cards, below YouTube's menus */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%), rgba(14, 16, 24, 0.45);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font: 500 13px/1.4 "YouTube Sans", Roboto, "Noto Sans", system-ui, sans-serif;
+  text-align: left;
+  cursor: default;
+}
+.ytlg[hidden], .ytlg [hidden] { display: none !important; }
+.ytlg p { margin: 0; }
+
+.ytlg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 8px 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ytlg-moving, .ytlg-moving .ytlg-head { cursor: grabbing; }
+.ytlg-meta { flex: 1; min-width: 0; }
+.ytlg-song, .ytlg-artist, .ytlg-result span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ytlg-song { font-size: 14px; font-weight: 600; }
+.ytlg-artist { color: rgba(255, 255, 255, 0.78); font-size: 12px; }
+
+.ytlg-btn {
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ytlg-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.ytlg-btn:focus-visible, .ytlg-result:focus-visible, .ytlg-input:focus-visible, .ytlg-body:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.ytlg-solid, .ytlg-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
+.ytlg-solid { padding: 0 14px; }
+.ytlg-solid:hover { background: rgba(255, 255, 255, 0.34); }
+
+.ytlg-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 18px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.ytlg-line {
+  padding: 0.24em 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--ytlg-size, 20px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  overflow-wrap: break-word;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.ytlg-line:hover { color: rgba(255, 255, 255, 0.88); }
+.ytlg-line.ytlg-active {
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.45), 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.ytlg-roman { display: block; font-size: 0.68em; font-weight: 500; }
+/* Room for the first and last lines to reach the middle. */
+.ytlg-body:not(.ytlg-plain) .ytlg-line:first-child { margin-top: 60px; }
+.ytlg-body:not(.ytlg-plain) .ytlg-line:last-child { margin-bottom: 110px; }
+.ytlg-plain .ytlg-line { color: rgba(255, 255, 255, 0.94); font-weight: 500; cursor: default; }
+.ytlg-hint { padding: 10px 0; color: rgba(255, 255, 255, 0.78); }
+.ytlg-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  font-size: 14px;
+  text-align: center;
+}
+
+.ytlg-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 24px 8px 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ytlg:hover .ytlg-tools, .ytlg:focus-within .ytlg-tools { opacity: 1; }
+.ytlg-group { display: flex; }
+.ytlg-offset { min-width: 42px; padding: 0 2px; font-variant-numeric: tabular-nums; }
+.ytlg-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.ytlg-grip::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 7px;
+  height: 7px;
+  border: solid rgba(255, 255, 255, 0.6);
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 4px 0;
+}
+
+.ytlg-search { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 4px 14px; }
+.ytlg-form { display: flex; gap: 6px; }
+.ytlg-input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: inherit;
+}
+.ytlg-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+.ytlg-results {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+.ytlg-result {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ytlg-result:hover { background: rgba(255, 255, 255, 0.16); }
+.ytlg-result span { display: block; }
+.ytlg-result-sub { color: rgba(255, 255, 255, 0.78); font-size: 12px; }
+
+/* ---------- Fullscreen karaoke ---------- */
+.ytlg-k {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+  box-sizing: border-box;
+  padding: 6vh 6vw;
+  background: #0a0a0c;
+  color: #fff;
+  font-family: "YouTube Sans", Roboto, "Noto Sans", system-ui, sans-serif;
+}
+html:has(.ytlg-k) { overflow: hidden; }
+.ytlg-k-background { position: absolute; inset: 0; background: linear-gradient(#2a2a2a, #0a0a0a); }
+.ytlg-k-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 12, 0.5), rgba(10, 10, 12, 0.9)); }
+.ytlg-k-info { position: relative; flex: 0 0 28%; text-align: center; }
+.ytlg-k-info img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); }
+.ytlg-k-title { margin-top: 24px; font-size: 28px; font-weight: 700; line-height: 1.3; }
+.ytlg-k-artist { margin-top: 8px; color: rgba(255, 255, 255, 0.75); font-size: 20px; }
+.ytlg-k-exit { position: absolute; top: 20px; right: 20px; }
+#fullscreen-lyrics-container { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; }
+#fullscreen-lyrics-container .lyric-line {
+  padding: 0.3em 0;
+  color: rgba(255, 248, 230, 0.4);
+  font-size: clamp(22px, 3vw, 48px);
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 0.4s;
+}
+#fullscreen-lyrics-container .lyric-line.lyric-past { color: rgba(255, 248, 230, 0.6); }
+#fullscreen-lyrics-container .lyric-line.lyric-current { color: #fff8e6; }
+#fullscreen-lyrics-container .romanization-text { font-size: 0.5em !important; font-weight: 500; }
+#fullscreen-lyrics-container .interlude-visual { padding: 1.5rem 0; opacity: 0.3; cursor: pointer; }
+#fullscreen-lyrics-container .interlude-dots { display: flex; gap: 8px; }
+#fullscreen-lyrics-container .interlude-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+#fullscreen-lyrics-container .interlude-active .interlude-dot { animation: ytlg-dot 1.4s infinite ease-in-out both; }
+#fullscreen-lyrics-container .interlude-dot:nth-child(1) { animation-delay: -0.32s; }
+#fullscreen-lyrics-container .interlude-dot:nth-child(2) { animation-delay: -0.16s; }
+@keyframes ytlg-dot { 0%, 80%, 100% { transform: scale(0.6); } 40% { transform: scale(1); } }
+@media (max-width: 800px) { .ytlg-k-info { display: none; } }
+#fullscreen-lyrics-container .lyric-word {
+  --word-progress: 0%;
+  --sung: #fff8e6;
+  --unsung: rgba(255, 248, 230, 0.35);
+  display: inline;
+  color: transparent !important;
+  background-clip: text !important;
+}
+#fullscreen-lyrics-container .lyric-word.highlighted {
+  background-image: linear-gradient(to right, var(--sung) var(--word-progress), var(--unsung) var(--word-progress));
+}
+#fullscreen-lyrics-container .lyric-word.past { background-image: linear-gradient(var(--sung), var(--sung)); }
+#fullscreen-lyrics-container .lyric-word.future { background-image: linear-gradient(var(--unsung), var(--unsung)); }
+
+/* ---------- Button in YouTube's control bar ---------- */
+.ytlg-player-button { display: inline-flex !important; align-items: center; justify-content: center; vertical-align: top; }
+.ytlg-player-button svg { width: 24px; height: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ytlg, .ytlg *, .ytlg-k * { transition: none !important; animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ytlg { background: rgb(22, 24, 32); backdrop-filter: none; }
+}

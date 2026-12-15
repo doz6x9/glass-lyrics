@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Glass Lyrics for YouTube",
+  "version": "3.0.0",
+  "description": "Time-synced lyrics in a movable glass overlay on top of YouTube music videos.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "host_permissions": ["https://lrclib.net/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Glass Lyrics",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-lyrics": {
+      "suggested_key": { "default": "Alt+L" },
+      "description": "Show or hide lyrics"
+    }
+  },
+  "icons": {
+    "16": "images/icon16.png",
+    "32": "images/icon32.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["loader.js"],
+      "css": ["styles/overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["modules/*"],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ]
+}

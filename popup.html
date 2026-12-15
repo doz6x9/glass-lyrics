@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Glass Lyrics</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { box-sizing: border-box; width: 290px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; }
+      h1 { margin: 0 0 12px; font-size: 16px; }
+      label { display: flex; align-items: center; justify-content: space-between; }
+      input { width: 18px; height: 18px; margin: 0; }
+      button { width: 100%; margin: 14px 0 0; padding: 8px; font: inherit; cursor: pointer; }
+      p { margin: 12px 0 0; color: light-dark(#555, #bbb); font-size: 12px; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>Glass Lyrics</h1>
+    <label>Show lyrics on music videos <input type="checkbox" id="enabled"></label>
+    <button type="button" id="show">Show lyrics for this video</button>
+    <p id="status" role="status" hidden></p>
+    <p>Song titles are sent to <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> to find lyrics. Videos outside the Music category are only looked up when you press the button.</p>
+    <script src="popup.js"></script>
+  </body>
+</html>
