@@ -2,13 +2,15 @@
 
 Time-synced lyrics in a movable glass panel on top of YouTube music videos.
 
+*Want lyrics for Spotify and other apps too? Try [Glass Lyrics for Windows](../../tree/windows-app), a tiny desktop app.*
+
 Based on [Youtube-Lyrics-Extensions](https://github.com/dupitydumb/Youtube-Lyrics-Extensions) by AvKov, used under the MIT licence. Not affiliated with YouTube or Google.
 
 ## Install
 
 Works in Chrome, Brave, Edge and other Chromium browsers on a computer. It takes about a minute.
 
-1. **[Download the ZIP](../../archive/refs/heads/main.zip)** and extract it somewhere permanent, such as your Documents folder. The browser runs the extension from there, so don't delete it afterwards.
+1. **[Download the ZIP](../../archive/refs/heads/extension.zip)** and extract it somewhere permanent, such as your Documents folder. The browser runs the extension from there, so don't delete it afterwards.
 2. Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the extracted folder, the one with `manifest.json` in it.
 4. Refresh any open YouTube tabs and play a music video.
