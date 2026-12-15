@@ -31,7 +31,6 @@ const TIMER: usize = 1;
 const SLIDE: f32 = 0.2; // seconds
 const LINGER: Duration = Duration::from_secs(15); // stay this long after pausing
 const WELCOME: Duration = Duration::from_secs(12);
-const WELCOME_TEXT: &str = "Play a song and its lyrics appear here.\nDrag to move, right-click for options.";
 
 const SHOWN: usize = 1;
 const EARLIER: usize = 2;
@@ -141,6 +140,7 @@ impl App {
         if progress >= 1.0 {
             self.slide_at = None;
         }
+        let greeting = self.greeting();
         unsafe {
             let mut paint = PAINTSTRUCT::default();
             let dc = BeginPaint(self.window, &mut paint);
@@ -152,7 +152,7 @@ impl App {
                     lines: &state.lines,
                     active: self.active,
                     slide: self.slide_from * (1.0 - progress).powi(3),
-                    message: (state.lyrics != Lyrics::Found).then_some(WELCOME_TEXT),
+                    message: (state.lyrics != Lyrics::Found).then_some(greeting.as_str()),
                     font: (self.settings.font * dpi(self.window)) as f32 / 96.0,
                     tint: if self.glass { 0.15 } else { 0.9 },
                 };
@@ -161,6 +161,19 @@ impl App {
                 }
             }
             let _ = EndPaint(self.window, &paint);
+        }
+    }
+
+    /// What the bar says for a moment after the user opens the app.
+    fn greeting(&self) -> String {
+        let state = media::state();
+        match state.lyrics {
+            Lyrics::Searching => format!("Finding lyrics for\n{}", state.title),
+            Lyrics::Missing => format!("No synced lyrics found for\n{}", state.title),
+            Lyrics::Offline => "Can't reach the lyrics service.\nTrying again soon.".to_string(),
+            Lyrics::Nothing | Lyrics::Found => {
+                "Play a song and its lyrics appear here.\nDrag to move, right-click for options.".to_string()
+            }
         }
     }
 
@@ -180,6 +193,9 @@ impl App {
         let tip = self.status();
         if action == NIM_MODIFY && tip == self.tip {
             return;
+        }
+        if self.welcome() {
+            self.welcome_until = Some(Instant::now() + WELCOME); // there is news: leave time to read it
         }
         let mut data = NOTIFYICONDATAW {
             cbSize: size_of::<NOTIFYICONDATAW>() as u32,
@@ -440,13 +456,14 @@ fn run() -> Result<()> {
         }
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        let settings = Settings::load();
+        let mut settings = Settings::load();
         if settings.first_run || settings::starts_with_windows() {
             settings::set_start_with_windows(true);
         }
-        if settings.first_run {
-            settings.save();
-        }
+        let opened_by_user = !std::env::args().any(|arg| arg == settings::STARTUP_FLAG);
+        settings.shown |= opened_by_user; // someone who opens the app wants to see it
+        let _ = settings::update_start_menu(&mut settings); // the app works without it
+        settings.save();
 
         let instance: HINSTANCE = GetModuleHandleW(None)?.into();
         RegisterClassW(&WNDCLASSW {
@@ -476,7 +493,7 @@ fn run() -> Result<()> {
             slide_at: None,
             step: 0.0,
             paused_at: None,
-            welcome_until: settings.first_run.then(|| Instant::now() + WELCOME),
+            welcome_until: opened_by_user.then(|| Instant::now() + WELCOME),
             taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
             settings,
         };

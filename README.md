@@ -14,6 +14,8 @@ It is a single `.exe` of about half a megabyte with no browser inside. In testin
 
 It starts with Windows from then on. To stop that, right-click its icon near the clock and untick **Start with Windows**.
 
+After choosing **Exit**, open it again from the Start menu: search for *Glass Lyrics*.
+
 Needs Windows 10 (1809 or later) or Windows 11, 64-bit.
 
 ## Use
@@ -32,7 +34,7 @@ Settings are kept in `%LOCALAPPDATA%\GlassLyrics`.
 
 ## Remove
 
-Untick **Start with Windows**, choose **Exit**, then delete the `.exe` and the settings folder.
+Untick **Start with Windows**, choose **Exit**, then delete the `.exe`, the settings folder and the Start menu entry.
 
 ## Build
 

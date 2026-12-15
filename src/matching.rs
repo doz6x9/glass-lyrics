@@ -186,6 +186,11 @@ pub fn build_queries(song: &Song) -> Vec<Query> {
         queries.push(pair(&artist, first));
     }
     queries.push(vec![("q", clean_title(&song.title).replace(['|', '｜'], " "))]);
+    if let Some((first, others)) = parts.split_first() {
+        // "Song | Same in Bangla | Channel | Singer": one of the other parts may be the artist on file.
+        queries.extend(others.iter().take(4).map(|other| vec![("q", format!("{first} {other}"))]));
+        queries.push(vec![("track_name", first.clone())]);
+    }
     let mut unique: Vec<Query> = Vec::new();
     for query in queries {
         if !unique.contains(&query) {
@@ -372,6 +377,21 @@ mod tests {
         let queries = build_queries(&song("The Weeknd - Blinding Lights (Official Video)", "Uploader"));
         assert_eq!(queries[0], vec![("artist_name", "The Weeknd".into()), ("track_name", "Blinding Lights".to_string())]);
         assert_eq!(queries[1][0].1, "Blinding Lights");
+    }
+
+    #[test]
+    fn finds_songs_filed_under_another_artist_name() {
+        let video = Song {
+            title: "Gulbahar | গুলবাহার | Ishaan এর Gaan | Shuvendu Das Shuvo | Official Music Video".into(),
+            artist: "Ishaan এর Gaan".into(),
+            duration: 263.0,
+        };
+        let queries = build_queries(&video);
+        assert!(queries.contains(&vec![("q", "Gulbahar Shuvendu Das Shuvo".to_string())]));
+        assert!(queries.contains(&vec![("track_name", "Gulbahar".to_string())]));
+        let found = |artist: &str, duration| score(&Record { duration: Some(duration), ..record("Gulbahar", artist) }, &video);
+        assert!(found("Ishaan & Shuvendu Das Shuvo", 252.0) > 0.0);
+        assert_eq!(found("Ömer Faruk Bostan", 263.0), 0.0); // another song with the same name and length
     }
 
     #[test]

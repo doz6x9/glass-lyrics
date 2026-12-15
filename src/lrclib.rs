@@ -99,6 +99,12 @@ mod tests {
     fn finds_a_real_song() {
         let song = Song { title: "The Weeknd - Blinding Lights (Official Video)".into(), artist: "TheWeekndVEVO".into(), duration: 262.0 };
         assert!(find(&song).unwrap().unwrap().len() > 20);
+        let mixed = Song {
+            title: "Gulbahar | গুলবাহার | Ishaan এর Gaan | Shuvendu Das Shuvo | Official Music Video".into(),
+            artist: "Ishaan এর Gaan".into(),
+            duration: 263.0,
+        };
+        assert!(find(&mixed).unwrap().unwrap().len() > 10);
         let nonsense = Song { title: "zzqx not a song 91823".into(), artist: "nobody".into(), duration: 200.0 };
         assert!(find(&nonsense).unwrap().is_none());
     }
