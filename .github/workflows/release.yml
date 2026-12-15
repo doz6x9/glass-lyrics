@@ -1,0 +1,29 @@
+name: Windows release
+
+on:
+  push:
+    tags: ["windows-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: cargo test --locked --target x86_64-pc-windows-msvc
+      - name: Build
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp target/x86_64-pc-windows-msvc/release/glass-lyrics.exe .
+          sha256sum glass-lyrics.exe > glass-lyrics.exe.sha256
+          gh release create "$GITHUB_REF_NAME" glass-lyrics.exe glass-lyrics.exe.sha256 \
+            --title "Glass Lyrics for Windows ${GITHUB_REF_NAME#windows-v}" --notes-file RELEASE_NOTES.md
